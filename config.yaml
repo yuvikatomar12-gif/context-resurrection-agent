@@ -1,0 +1,39 @@
+# Context Resurrection Agent Configuration
+
+agent:
+  # How long the user must be away (in seconds) before a briefing is triggered
+  idle_threshold_seconds: 30
+  
+  # Maximum number of recent files to track in context
+  max_recent_files: 5
+  
+  # File extensions to monitor
+  watched_extensions:
+    - .py
+    - .txt
+    - .md
+    - .js
+    - .html
+    - .css
+    - .json
+    - .go
+    - .rs
+    - .ts
+    - .tsx
+
+llm:
+  # Model to use from Groq
+  model_name: "llama-3.3-70b-versatile"
+  
+  # Temperature for the generation (0.0 to 1.0)
+  temperature: 0.5
+  
+  # Base URL for Groq API
+  api_url: "https://api.groq.com/openai/v1/chat/completions"
+
+ui:
+  # How long (in seconds) the popup stays on screen before auto-dismissing (0 = forever)
+  auto_dismiss_seconds: 0
+  
+  # Theme mode (dark, light, system)
+  theme: "dark"

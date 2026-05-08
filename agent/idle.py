@@ -1,9 +1,12 @@
 import time
+import logging
 from pynput import mouse, keyboard
 
+logger = logging.getLogger(__name__)
+
 class IdleDetector:
-    def __init__(self, idle_threshold=30):
-        self.idle_threshold = idle_threshold
+    def __init__(self, config):
+        self.idle_threshold = config.get("agent", "idle_threshold_seconds", 30)
         self.last_activity_time = time.time()
         self.idle_start_time = None
         self.was_idle = False
@@ -31,12 +34,12 @@ class IdleDetector:
             if not self.was_idle:
                 self.was_idle = True
                 self.idle_start_time = time.time()
-                print(f"[Idle] User went idle...")
+                logger.info(f"[Idle] User went idle...")
             return "idle"
         else:
             if self.was_idle:
                 minutes_away = self.get_idle_minutes()
                 self.was_idle = False
-                print(f"[Idle] User returned after {minutes_away} minute(s)")
+                logger.info(f"[Idle] User returned after {minutes_away} minute(s)")
                 return "return"
             return "active"

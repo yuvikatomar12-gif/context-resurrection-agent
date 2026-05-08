@@ -14,52 +14,12 @@ This "resumption cost" is invisible because it doesn't feel like wasted time —
 
 ---
 
-## Demo
-
-```
-[Watcher] Started monitoring...
-[Agent] Monitoring your work. Press Ctrl+C to stop.
-
-[Idle] User went idle...
-
-[Agent] Return detected — generating briefing...
-```
-
-> A popup appears bottom-right of your screen:
-
-```
-┌─────────────────────────────────────────┐
-│  Context Resurrection Agent          X  │
-│─────────────────────────────────────────│
-│  Away: 12 min  |  Branch: feature/auth  │
-│─────────────────────────────────────────│
-│                                         │
-│  You were fixing the login bug in       │
-│  auth.py. You had just added the token  │
-│  refresh logic and left an uncommitted  │
-│  change in user_model.py. Next step:    │
-│  write the test for the refresh flow.   │
-│                                         │
-│         [ Got it — dismiss ]            │
-└─────────────────────────────────────────┘
-```
-
----
-
-## How It Works
-
-### Two-phase agent loop
-
-**Phase 1 — Passive Watch** (runs silently in background)
-- File watcher tracks recently edited files
-- Idle detector monitors mouse and keyboard silence
-- Git monitor reads branch, last commit, uncommitted changes
-
-**Phase 2 — Resurrection** (triggers on return)
-- Return detected via mouse/keyboard activity
-- Snapshot built from all collected context
-- Sent to LLM → 30-second briefing generated
-- Popup modal delivered to your screen
+## What's New in the Production Release 🚀
+- **Modern UI**: Polished, dark-mode `customtkinter` modal popup instead of standard `tkinter`.
+- **System Tray Integration**: Runs silently in the background with a tray icon. You can easily pause/resume monitoring or quit the application.
+- **Smarter Context**: Captures real `git diff` snippets, not just file names, so the LLM gives highly accurate and specific instructions.
+- **Configurable**: A new `config.yaml` file lets you customize idle thresholds, tracked extensions, LLM models, and more.
+- **Thread-safe Architecture**: Heavy API calls run in the background, keeping your system fast and responsive.
 
 ---
 
@@ -69,19 +29,40 @@ This "resumption cost" is invisible because it doesn't feel like wasted time —
 context-resurrection-agent/
 │
 ├── agent/
-│   ├── watcher.py        # Watchdog file monitor + disk fallback
+│   ├── config_loader.py  # Loads settings from config.yaml
+│   ├── watcher.py        # Watchdog file monitor
 │   ├── idle.py           # Pynput mouse + keyboard idle detection
-│   ├── git_context.py    # Git branch, commit, diff reader
+│   ├── git_context.py    # Git branch, commit, and diff snippets
 │   ├── snapshot.py       # Builds unified context dictionary
-│   ├── briefer.py        # Groq + Llama 3 LLM briefing generator
-│   └── notifier.py       # Tkinter popup modal (bottom-right)
+│   ├── briefer.py        # Groq API Llama 3 LLM briefing generator
+│   └── notifier.py       # CustomTkinter popup modal
 │
-├── main.py               # Entry point — agent loop
-├── .env                  # Your Groq API key (never commit this)
-├── .gitignore
-├── requirements.txt
+├── main.py               # Entry point — Threading, UI, System Tray
+├── config.yaml           # App configuration settings
+├── .env                  # Your Groq API key
+├── requirements.txt      # Dependencies
 └── README.md
 ```
+
+---
+
+## Setup & Usage
+
+1. **Install dependencies**: 
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Add API Key**: Open `.env` and add your Groq API key:
+   ```env
+   GROQ_API_KEY=your_key_here
+   ```
+3. **Configure (Optional)**: Adjust `config.yaml` to change idle time threshold or monitored file types.
+4. **Run**: 
+   ```bash
+   python main.py
+   ```
+
+The app will start monitoring in the background. An icon will appear in your system tray (bottom right).
 
 ---
 
@@ -92,54 +73,13 @@ context-resurrection-agent/
 | File monitoring | `watchdog` |
 | Idle detection | `pynput` |
 | Git state | `gitpython` |
-| AI briefing | Groq API + Llama 3.3 70B |
-| Popup modal | `tkinter` (built into Python) |
-| Environment | `python-dotenv` |
+| UI & System Tray | `customtkinter` + `pystray` |
+| AI briefing | Groq API + Llama 3 |
 
 **Runs completely free** — Groq API has a free tier with no credit card required.
-
-
----
-
-## Usage
-
-1. Run `python main.py` while working on any project
-2. Agent silently monitors your files, git state, and activity
-3. Step away — go for lunch, attend a meeting, take a break
-4. Come back and move your mouse
-5. A briefing popup appears within seconds telling you exactly where you left off
-
-**To stop the agent:** Press `Ctrl+C` in terminal
-
----
-
-## What Makes This a True AI Agent
-
-Most tools wait for you to ask. This agent:
-
-- Runs **autonomously** — zero interaction needed during work
-- **Perceives** multiple data sources simultaneously (files, git, time)
-- **Decides** when you've been gone long enough to need a briefing
-- **Acts** proactively before you even open a file
-
-That's the core agentic loop: **Perception → Reasoning → Action**
-
----
-
-## Future Roadmap
-
-- [ ] Auto-start on system boot (background service)
-- [ ] Support for non-developer users (writers, analysts, students)
-- [ ] Browser tab context via Chrome DevTools Protocol
-- [ ] Multi-project awareness
-- [ ] Mobile notification support
 
 ---
 
 ## License
 
 MIT License — free to use, modify, and distribute.
-
----
-
-*"Context is the most valuable thing you lose every day. This agent gives it back."*

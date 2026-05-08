@@ -3,3 +3,9 @@ gitpython
 groq
 python-dotenv
 requests
+pynput
+customtkinter
+pystray
+Pillow
+pygetwindow
+pyyaml
